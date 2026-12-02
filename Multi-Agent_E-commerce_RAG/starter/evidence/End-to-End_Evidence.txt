@@ -1,0 +1,602 @@
+(venv) PS C:\GitHub\cd14764-aws-agentic-c3-classroom\Multi-Agent_E-commerce_RAG\starter> python src/agent_orchestrator.py test
+Running local agent test...
+
+────────────────────────────────────────────────────────────
+Session: 89199f8f | Customer: CUST-001
+Query: I want to return my wireless headphones from order ORD-27176
+I'll help you process your return request. Let me start by initializing the session and then gathering the necessary information about your order.
+Tool #1: initialize_session
+
+Tool #2: route_to_inventory_agent
+
+  ────────────────────────────────────────────────────────────────────
+  [ STEP 01 ]  INVENTORY AGENT
+             Role  : Fetch order details and customer tier from DynamoDB
+             Model : us.anthropic.claude-sonnet-4-5-20250929-v1:0
+  ────────────────────────────────────────────────────────────────────
+
+Tool #1: check_order_status
+
+Tool #2: get_customer_tier
+## Inventory Agent Findings
+
+**Session ID:** 89199f8f
+
+### Order Details (ORD-27176)
+- **Customer ID:** CUST-001
+- **Product Name:** Wireless Headphones Pro
+- **Product Category:** Electronics
+- **Quantity:** 1
+- **Price:** $149.99
+- **Order Date:** 2026-11-18
+- **Order Status:** Delivered
+- **Estimated Delivery Date:** 2026-11-23
+- **Tracking Number:** TRK100000100
+
+**Note:** The order shows an estimated delivery date of 2026-11-23. No actual/confirmed delivery date is recorded in the system.
+
+### Customer Information
+- **Customer ID:** CUST-001
+- **Name:** Alice Johnson
+- **Membership Tier:** Premium
+- **Account Created:** 2021-03-15
+- **Lifetime Order Count:** 47 orders
+
+### Summary
+The order ORD-27176 for Wireless Headphones Pro ($149.99) was placed on 2026-11-18 and has a status of "delivered" with an estimated delivery date of 2026-11-23. The customer is a Premium tier member with a 60-day return window. All relevant information has been retrieved for return request evaluation.             Status : [COMPLETE]  Elapsed: 9.1s  (LLM may still stream final text below)
+             State  : DynamoDB[inventory_agent]  version 0 -> 1
+Now let me route this to the Refund Agent to process your return request:
+Tool #3: route_to_refund_agent
+
+  ────────────────────────────────────────────────────────────────────
+  [ STEP 02 ]  REFUND AGENT
+             Role  : Evaluate return eligibility using inventory and policy data
+             Model : us.anthropic.claude-sonnet-4-5-20250929-v1:0
+  ────────────────────────────────────────────────────────────────────
+I'll help you evaluate the return eligibility for your wireless headphones order. Let me first retrieve the order and customer information.
+Tool #1: get_inventory_context
+Now I'll evaluate the return eligibility and initiate the return since you've explicitly requested it.
+Tool #2: initiate_refund
+## Refund Agent Findings
+
+**Customer ID:** CUST-001  
+**Order ID:** ORD-27176  
+**Membership Tier:** Premium  
+**Applicable Return Window:** 60 days  
+
+### Eligibility Decision: **ELIGIBLE**
+
+**Reason for Decision:**
+- Order status: Delivered
+- Date used for calculation: Order date (2026-11-18) - actual delivery date not available in system
+- Days elapsed: 14 days
+- Return window: 60 days (Premium tier)
+- Order has not been previously returned
+- Within eligible return period
+
+### Return Initiation Status: **SUCCESS**
+
+**Return Reference Number:** RET-AE6916744E4E  
+**Return Date:** 2026-12-02  
+**Customer's Stated Reason:** Not specified  
+
+### Important Notes:
+1. This return initiation confirms system eligibility only. Physical product eligibility (packaging condition, accessories, etc.) has not been verified.
+2. The refund will be processed within 5-7 business days after the returned item is received and inspected.
+3. Customer should prepare the item according to return policy requirements, obtain the prepaid return shipping label, and drop off at an authorized carrier location.             Status : [COMPLETE]  Elapsed: 12.3s  (LLM may still stream final text below)
+             State  : DynamoDB[refund_agent]  version 1 -> 2
+Now let me prepare the final response for you:
+Tool #4: route_to_communication_agent
+
+  ────────────────────────────────────────────────────────────────────
+  [ STEP 03 ]  COMMUNICATION AGENT
+             Role  : Compose the final customer-facing response
+             Model : us.anthropic.claude-sonnet-4-5-20250929-v1:0
+  ────────────────────────────────────────────────────────────────────
+
+Tool #1: get_full_workflow_context
+Dear Alice,
+
+Thank you for contacting NovaMart customer support regarding your return request for order ORD-27176.
+
+**Good news!** I'm pleased to confirm that your return request for the Wireless Headphones Pro ($149.99) has been successfully processed and approved.
+
+**Return Details:**
+- **Return Reference Number:** RET-AE6916744E4E
+- **Return Date:** December 2, 2026
+- **Original Order Date:** November 18, 2026
+- **Product:** Wireless Headphones Pro
+- **Price:** $149.99
+
+As a valued Premium member, you have a 60-day return window, and your request falls well within this period (14 days from order date).
+
+**Next Steps:**
+1. **Prepare your item:** Please ensure the Wireless Headphones Pro is in its original packaging with all accessories included
+2. **Get your shipping label:** A prepaid return shipping label will be sent to your email shortly
+3. **Ship your return:** Drop off the package at any authorized carrier location
+4. **Receive your refund:** Once we receive and inspect your item, your refund of $149.99 will be processed within 5-7 business days to your original payment method
+
+If you have any questions or need assistance with the return process, please don't hesitate to reach out. We're here to help!
+
+Best regards,  
+NovaMart Customer Support Team             Status : [COMPLETE]  Elapsed: 8.2s  (LLM may still stream final text below)
+             State  : DynamoDB[communication_agent]  version 2 -> 3
+Perfect! Your return request has been successfully processed. Here's a summary:
+
+✅ **Return Approved**
+- **Return Reference Number:** RET-AE6916744E4E
+- **Product:** Wireless Headphones Pro ($149.99)
+- **Return Window:** You're well within your 60-day Premium member return window (only 14 days since order)
+
+**What happens next:**
+1. You'll receive a prepaid return shipping label via email
+2. Pack the headphones in their original packaging with all accessories
+3. Drop off at any authorized carrier location
+4. Your $149.99 refund will be processed within 5-7 business days after we receive and inspect the item
+
+Is there anything else you need help with regarding this return?Response: Perfect! Your return request has been successfully processed. Here's asummary:
+
+✅ **Return Approved**
+- **Return Reference Number:** RET-AE6916744E4E
+- **Product:** Wireless Headphones Pro ($149.99)
+- **Return Window:** You're well within your 60-day Premium member return window (only 14 days since order)
+
+**What happens next:**
+1. You'll receive a prepaid return shipping label via email
+2. Pack the headphones in their original packaging with all accessories
+3. Drop off at any authorized carrier location
+4. Your $149.99 refund will be processed within 5-7 business days after we receive and inspect the item
+
+Is there anything else you need help with regarding this return?
+
+
+  X-Ray trace 1-6b1036be-a04c8dec298ec0e1b2104836 published successfully.
+  Allow 30-60 seconds, then open the Service Map and select 'Last 5 minutes':
+  https://console.aws.amazon.com/cloudwatch/home?region=us-east-1#xray:service-map/map
+  Submission step: take a screenshot showing the full NovaMart-Orchestrator → worker-agent call chain.
+
+────────────────────────────────────────────────────────────
+Session: e05a2246 | Customer: CUST-002
+Query: What is the return policy for premium customers?
+I'll help you with information about the return policy for premium customers. Let me initialize the session and retrieve that policy informationfor you.
+Tool #5: initialize_session
+
+Tool #6: route_to_policy_agent
+
+  ────────────────────────────────────────────────────────────────────
+  [ STEP 04 ]  POLICY AGENT
+             Role  : Multi-Agent RAG -- parallel KB retrieval + synthesis
+             Model : us.anthropic.claude-sonnet-4-5-20250929-v1:0
+  ────────────────────────────────────────────────────────────────────
+
+Tool #1: search_all_policies
+    [PARALLEL RETRIEVAL - START]  Spawning 3 sub-agents concurrently via ThreadPoolExecutor
+    ──────────────────────────────────────────────────────
+    +-- [SUB-AGENT 01]  ReturnsRetriever   KB-ID: VWVDKJGGQX
+    +-- [SUB-AGENT 02]  ShippingRetriever  KB-ID: LJ1B49Q4KO
+    +-- [SUB-AGENT 03]  WarrantyRetriever  KB-ID: WICY1XTHGY
+    Retrieving in parallel... (sub-agent output suppressed - clean results printed sequentially after [END])
+
+Tool #1: retrieve_warranty_policy
+
+Tool #1: retrieve_returns_policy
+
+Tool #1: retrieve_shipping_policy
+###### Retrieved Returns Policy Information for Premium Customers
+
+I have successfully retrieved relevant information from the Returns Policy Knowledge Base regarding premium customers Retrieval Results
+
+I've retrieved relevant information from the Shipping Policy Knowledge Base regarding premium customers. Here are Warranty Policy Retrieval Results
+
+I have retrieved relevant information from the Warranty Policy Knowledge Base regarding premium customers.
+
+### Key Findings:
+
+**Premium Tier Benefits (Passage 1, Score: 0.700):** the findings:
+
+### Retrieved Passages:
+
+**Passage 1 (Relevance Score: 0.700)**. Here are the findings:
+
+### **Retrieved Passages:**
+
+**Passage 1 (
+- **Extended 60-day return window** (compared to 30 days for Standard customers)
+- Free
+- **Source:** s3://udacity-agentcore-policy-docs-795781547616-f8a547e0/policies/shipping/customer_tiers.txt
+- **ContentRelevance Score: 0.700)**
+- **Source:** s3://udacity-agentcore-policy-docs-795781547616-f8a547 expedited shipping on all orders
+- 3-year warranty on electronics (vs. 1-year for Standard)
+- Priority customer support: response within 4 hours
+- Early access to sales and new product launches
+- Dedicated account manager for orders:** Details about NovaMart's Customer Tier Program, including:
+  - **Premium Tier Returne0/policies/warranty/customer_tiers.txt
+
+**Premium Tier Return Policy:**
+- **Extended 60-day return window** (compared over $500
+
+**Premium Tier Requirements:**
+- Spend $500+ in a calendar year OR
+- Place 20+ orders in a calendar year
+- Automatic upgrade when Policy:** Extended **60-day return window** (compared to 30 days for Standard customers)
+  - **Premium to 30-day window for Standard customers)
+
+**Premium Tier Requirements:**
+- Spend $500+ in a calendar year OR threshold is met
+- Tier status evaluated on rolling 12-month basis
+
+**Return Window Confirmation Requirements:** Spend $500+ in a calendar year OR place 20+ orders in a calendar year
+  - **Additional Premium Benefits:**
+    - Free expedited shipping on
+- Place 20+ orders in a calendar year
+
+**Additional Premium Benefits:**
+- Free expedited shipping on all orders
+- 3-year warranty on electronics
+- Priority customer support: response within 4 hours
+- Early access to (Passage 2, Score: 0.693):**
+- Standard customers: 30-day return window
+- Premium tier customers: Extended 60-day return window
+
+** all orders
+    - 3-year warranty on electronics (vs 1-year for Standard)
+    - Priority customer support: response within 4 hours
+    - Early access to sales and new product launches
+    - Dedicated account manager for orders sales and new product launches
+- Dedicated account manager for orders over $500
+
+**Passage 2 (Relevance Score: 0.630)**
+- **Source:** s3://udacity-agentcore-policy-docs-795781547616-f8General Return Process (Passage 3, Score: 0.651):**
+- Refunds processed within 5-7 business days of receiving the return
+- Multiple over $500
+  - Automatic upgrade when thresholds are met
+  - Tier status evaluated on rolling 12-month basis
+
+**Passage 2 (Relevancea547e0/policies/warranty/warranty_policy.txt
+
+**Premium Customer Warranty:**
+- Premium tier customers receive an automatic **3-year warranty on all Electronics** (compared to 2-year standard refund methods available (original payment method, store credit, gift returns)
+
+### Source References:
+- s3://udacity-agentcore-policy-docs-795781547616-f8a547e0/policies/returns/customer_tiers.txt Score: 0.605)**
+- **Source:** s3://udacity-agentcore-policy-docs-795781547616-f8a547e0/policies/shipping/shipping_policy.txt
+- **Content:** Confirms that warranty on electronics)
+
+### **Summary of Premium Customer Policy:**
+The retrieved documents
+- s3://udacity-agentcore-policy-docs-795781547616-f8a547e0/policies/returns/return_policy.txt
+
+All retrieved passages contain Premium tier customers receive free expedited shipping on all orders
+
+### Key Finding:
+Premium customers have an ** relevant policy information with no retrieval failures. confirm that Premium customers receive:
+1. **60-day return window** (double the standardextended 60-day return window** compared to the standard 30-day return window for regular customers. 30-day period)
+2. **3-year warranty on electronics** (versus 2-year standard warranty)
+3. Additional benefits including free expedited shipping, priority support, and early sale access
+
+All information has been preserved as retrieved from the official policy documents.    ──────────────────────────────────────────────────────
+    [PARALLEL RETRIEVAL - END]  All 3 KBs responded  Elapsed: 8.3s
+
+    [SUB-AGENT 01]  ReturnsRetriever   KB: VWVDKJGGQX
+      | ## Retrieved Returns Policy Information for Premium Customers
+      | I have successfully retrieved relevant information from the Returns Policy Knowledge Base regarding premium customers.
+      | ### Key Findings:
+      | **Premium Tier Benefits (Passage 1, Score: 0.700):**
+      | - **Extended 60-day return window** (compared to 30 days for Standard customers)
+      | - Free expedited shipping on all orders
+      | - 3-year warranty on electronics (vs. 1-year for Standard)
+      | - Priority customer support: response within 4 hours
+      | - Early access to sales and new product launches
+      | - Dedicated account manager for orders over $500
+      | **Premium Tier Requirements:**
+      | - Spend $500+ in a calendar year OR
+      | - Place 20+ orders in a calendar year
+      | - Automatic upgrade when threshold is met
+      | - Tier status evaluated on rolling 12-month basis
+      | **Return Window Confirmation (Passage 2, Score: 0.693):**
+      | - Standard customers: 30-day return window
+      | - Premium tier customers: Extended 60-day return window
+      | **General Return Process (Passage 3, Score: 0.651):**
+      | - Refunds processed within 5-7 business days of receiving the return
+      | - Multiple refund methods available (original payment method, store credit, gift returns)
+      | ### Source References:
+      | - s3://udacity-agentcore-policy-docs-795781547616-f8a547e0/policies/returns/customer_tiers.txt
+      | - s3://udacity-agentcore-policy-docs-795781547616-f8a547e0/policies/returns/return_policy.txt
+      | All retrieved passages contain relevant policy information with no retrieval failures.
+
+    [SUB-AGENT 02]  ShippingRetriever  KB: LJ1B49Q4KO
+      | ## Retrieval Results
+      | I've retrieved relevant information from the Shipping Policy Knowledge Base regarding premium customers. Here are the findings:
+      | ### Retrieved Passages:
+      | **Passage 1 (Relevance Score: 0.700)**
+      | - **Source:** s3://udacity-agentcore-policy-docs-795781547616-f8a547e0/policies/shipping/customer_tiers.txt
+      | - **Content:** Details about NovaMart's Customer Tier Program, including:
+      |   - **Premium Tier Return Policy:** Extended **60-day return window** (compared to 30 days for Standard customers)
+      |   - **Premium Requirements:** Spend $500+ in a calendar year OR place 20+ orders in a calendar year
+      |   - **Additional Premium Benefits:**
+      |     - Free expedited shipping on all orders
+      |     - 3-year warranty on electronics (vs 1-year for Standard)
+      |     - Priority customer support: response within 4 hours
+      |     - Early access to sales and new product launches
+      |     - Dedicated account manager for orders over $500
+      |   - Automatic upgrade when thresholds are met
+      |   - Tier status evaluated on rolling 12-month basis
+      | **Passage 2 (Relevance Score: 0.605)**
+      | - **Source:** s3://udacity-agentcore-policy-docs-795781547616-f8a547e0/policies/shipping/shipping_policy.txt
+      | - **Content:** Confirms that Premium tier customers receive free expedited shipping on all orders
+      | ### Key Finding:
+      | Premium customers have an **extended 60-day return window** compared to the standard 30-day return window for regular customers.
+
+    [SUB-AGENT 03]  WarrantyRetriever  KB: WICY1XTHGY
+      | ## Warranty Policy Retrieval Results
+      | I have retrieved relevant information from the Warranty Policy Knowledge Base regarding premium customers. Here are the findings:
+      | ### **Retrieved Passages:**
+      | **Passage 1 (Relevance Score: 0.700)**
+      | - **Source:** s3://udacity-agentcore-policy-docs-795781547616-f8a547e0/policies/warranty/customer_tiers.txt
+      | **Premium Tier Return Policy:**
+      | - **Extended 60-day return window** (compared to 30-day window for Standard customers)
+      | **Premium Tier Requirements:**
+      | - Spend $500+ in a calendar year OR
+      | - Place 20+ orders in a calendar year
+      | **Additional Premium Benefits:**
+      | - Free expedited shipping on all orders
+      | - 3-year warranty on electronics
+      | - Priority customer support: response within 4 hours
+      | - Early access to sales and new product launches
+      | - Dedicated account manager for orders over $500
+      | **Passage 2 (Relevance Score: 0.630)**
+      | - **Source:** s3://udacity-agentcore-policy-docs-795781547616-f8a547e0/policies/warranty/warranty_policy.txt
+      | **Premium Customer Warranty:**
+      | - Premium tier customers receive an automatic **3-year warranty on all Electronics** (compared to 2-year standard warranty on electronics)
+      | ### **Summary of Premium Customer Policy:**
+      | The retrieved documents confirm that Premium customers receive:
+      | 1. **60-day return window** (double the standard 30-day period)
+      | 2. **3-year warranty on electronics** (versus 2-year standard warranty)
+      | 3. Additional benefits including free expedited shipping, priority support, and early sale access
+      | All information has been preserved as retrieved from the official policy documents.
+## Policy Findings: Return Policy for Premium Customers
+
+Based on the retrieved information from NovaMart's policy knowledge bases, here are the key findings regarding the return policy for premium customers:
+
+### **Premium Customer Return Benefits**
+
+**Extended Return Window:**
+- Premium tier customers receive an **extended 60-day return window** (compared to the standard 30-day window for regular customers)
+- Source: Returns Policy & Customer Tier Program documents
+
+### **Premium Tier Eligibility**
+
+Customers qualify for Premium tier by meeting either of these requirements:
+- Spend $500+ in a calendar year, OR
+- Place 20+ orders in a calendar year
+- Customers are automatically upgraded when thresholds are met
+- Source: Customer Tier Program document
+
+### **Standard Return Process (Applies to All Tiers)**
+
+1. Log in to account and navigate to Order History
+2. Select item and click "Start Return"
+3. Choose return reason from dropdown
+4. Print prepaid return shipping label
+5. Pack item securely and drop off at authorized carrier location
+6. Refunds processed within 5-7 business days of receiving return
+
+### **Eligible Items for Return**
+- Electronics (original packaging with accessories)
+- Clothing/Footwear (unworn, unwashed, with tags)
+- Appliances (unused, original packaging)
+- Books/Media (only if defective)
+
+### **Ineligible Items**
+- Perishable goods
+- Personalized/custom items
+- Digital downloads
+- "Final Sale" items
+- Hazardous materials
+
+### **Additional Premium Benefits (Related)**
+- Free expedited shipping on all orders
+- 3-year warranty on electronics
+- Priority customer support (4-hour response time)
+
+**Sources:** Returns Policy, Customer Tier Program, Shipping Policy, and Warranty Policy documents from NovaMart knowledge bases.             Status : [COMPLETE]  Elapsed: 18.3s  (LLM may still stream final text below)
+             State  : DynamoDB[policy_agent]  version 0 -> 1
+Now let me prepare the final response for you:
+Tool #7: route_to_communication_agent
+
+  ────────────────────────────────────────────────────────────────────
+  [ STEP 05 ]  COMMUNICATION AGENT
+             Role  : Compose the final customer-facing response
+             Model : us.anthropic.claude-sonnet-4-5-20250929-v1:0
+  ────────────────────────────────────────────────────────────────────
+
+Tool #2: get_full_workflow_context
+Hello,
+
+Thank you for reaching out to NovaMart! I'm happy to explain our return policy for Premium customers.
+
+**Premium Customer Return Policy**
+
+As a Premium tier member, you enjoy several enhanced benefits, including:
+
+**Extended Return Window:**
+- **60-day return window** (double the standard 30-day window for regular customers)
+- This extended timeframe gives you more flexibility to decide if a product is right for you
+
+**How to Qualify for Premium Tier:**
+You automatically become a Premium member when you meet either of these criteria:
+- Spend $500+ in a calendar year, OR
+- Place 20+ orders in a calendar year
+
+**Return Process:**
+1. Log in to your NovaMart account and go to Order History
+2. Select the item you wish to return and click "Start Return"
+3. Choose your return reason from the dropdown menu
+4. Print your prepaid return shipping label (free for all returns)
+5. Pack the item securely and drop it off at any authorized carrier location
+6. Your refund will be processed within 5-7 business days after we receive and inspect your return
+
+**Eligible Items for Return:**
+- Electronics (must include original packaging and all accessories)
+- Clothing/Footwear (unworn, unwashed, with original tags attached)
+- Appliances (unused, in original packaging)
+- Books/Media (only if defective)
+
+**Items That Cannot Be Returned:**
+- Perishable goods
+- Personalized or custom items
+- Digital downloads
+- Items marked as "Final Sale"
+- Hazardous materials
+
+**Additional Premium Benefits:**
+- Free expedited shipping on all orders
+- 3-year warranty on electronics
+- Priority customer support with 4-hour response time
+
+Is there a specific return you'd like to initiate, or do you have any other questions about our policies?
+
+Best regards,  
+NovaMart Customer Support Team             Status : [COMPLETE]  Elapsed: 9.2s  (LLM may still stream final text below)
+             State  : DynamoDB[communication_agent]  version 1 -> 2
+Great! Here's the information about NovaMart's return policy for Premium customers:
+
+**Key Premium Return Benefits:**
+
+✅ **60-Day Return Window** - Premium customers get double the standard return period (vs. 30 days for regular customers)
+
+**How to Qualify for Premium Tier:**
+- Spend $500+ in a calendar year, OR
+- Place 20+ orders in a calendar year
+
+**Return Process:**
+1. Log into your account → Order History
+2. Select item and click "Start Return"
+3. Choose your return reason
+4. Print your prepaid return shipping label
+5. Drop off at any authorized carrier
+6. Refund processed within 5-7 business days
+
+**Eligible Items:**
+- Electronics (with original packaging & accessories)
+- Clothing/Footwear (unworn, unwashed, with tags)
+- Appliances (unused, original packaging)
+- Books/Media (if defective)
+
+**Ineligible Items:**
+- Perishable goods, personalized items, digital downloads, "Final Sale" items, hazardous materials
+
+**Other Premium Perks:**
+- Free expedited shipping
+- 3-year warranty on electronics
+- Priority support (4-hour response time)
+
+Do you have a specific return you'd like to process, or any other questions?Response: Great! Here's the information about NovaMart's return policy for Premium customers:
+
+**Key Premium Return Benefits:**
+
+✅ **60-Day Return Window** - Premium customers get double the standard return period (vs. 30 days for regular customers)
+
+**How to Qualify for Premium Tier:**
+- Spend $500+ in a calendar year, OR
+- Place 20+ orders in a calendar year
+
+**Return Process:**
+1. Log into your account → Order History
+2. Select item and click "Start Return"
+3. Choose your return reason
+4. Print your prepaid return shipping label
+5. Drop off at any authorized carrier
+6. Refund processed within 5-7 business days
+
+**Eligible Items:**
+- Electronics (with original packaging & accessories)
+- Clothing/Footwear (unworn, unwashed, with tags)
+- Appliances (unused, original packaging)
+- Books/Media (if defective)
+
+**Ineligible Items:**
+- Perishable goods, personalized items, digital downloads, "Final Sale" items, hazardous materials
+
+**Other Premium Perks:**
+- Free expedited shipping
+- 3-year warranty on electronics
+- Priority support (4-hour response time)
+
+Do you have a specific return you'd like to process, or any other questions?
+
+
+  X-Ray trace 1-6b1036e8-420045bb3742542ccbbb6705 published successfully.
+  Allow 30-60 seconds, then open the Service Map and select 'Last 5 minutes':
+  https://console.aws.amazon.com/cloudwatch/home?region=us-east-1#xray:service-map/map
+  Submission step: take a screenshot showing the full NovaMart-Orchestrator → worker-agent call chain.
+
+────────────────────────────────────────────────────────────
+Session: 32400114 | Customer: CUST-003
+Query: How much would 5 items at $29.99 be with a 10% discount?
+I'll help you calculate that. Let me initialize the session and work through the calculation.
+Tool #8: initialize_session
+Now let me calculate this for you:
+
+**Calculation:**
+- 5 items × $29.99 = $149.95
+- 10% discount = $149.95 × 0.10 = $14.995
+- Final price = $149.95 - $14.995 = $134.955
+- **Rounded final price = $134.96**
+
+Now let me prepare the final response:
+Tool #9: route_to_communication_agent
+
+  ────────────────────────────────────────────────────────────────────
+  [ STEP 06 ]  COMMUNICATION AGENT
+             Role  : Compose the final customer-facing response
+             Model : us.anthropic.claude-sonnet-4-5-20250929-v1:0
+  ────────────────────────────────────────────────────────────────────
+
+Tool #3: get_full_workflow_context
+Hello,
+
+Thank you for contacting NovaMart!
+
+I'd be happy to help you calculate the total cost for your purchase:
+
+**Calculation:**
+- **Items:** 5 items at $29.99 each
+- **Subtotal:** 5 × $29.99 = $149.95
+- **Discount:** 10% off
+- **Discount Amount:** $149.95 × 0.10 = $14.995 ≈ $15.00
+- **Final Total:** $149.95 - $15.00 = **$134.95**
+
+So with a 10% discount applied, your total would be **$134.95** for 5 items at $29.99 each.
+
+Is there anything else I can help you with today? If you're ready to place an order or have questions about specific products, I'm here to assist!
+
+Best regards,  
+NovaMart Customer Support Team             Status : [COMPLETE]  Elapsed: 8.2s  (LLM may still stream final text below)
+             State  : DynamoDB[communication_agent]  version 0 -> 1
+Perfect! Here's your calculation:
+
+**Order Summary:**
+- 5 items × $29.99 = $149.95
+- 10% discount = -$15.00
+- **Final Total: $134.95**
+
+So with the 10% discount applied, your total would be **$134.95**.
+
+Is there anything else I can help you with?Response: Perfect! Here's your calculation:
+
+**Order Summary:**
+- 5 items × $29.99 = $149.95
+- 10% discount = -$15.00
+- **Final Total: $134.95**
+
+So with the 10% discount applied, your total would be **$134.95**.
+
+Is there anything else I can help you with?
+
+
+  X-Ray trace 1-6b10370c-cd9fe75b480dbccd96ca63dc published successfully.
+  Allow 30-60 seconds, then open the Service Map and select 'Last 5 minutes':
+  https://console.aws.amazon.com/cloudwatch/home?region=us-east-1#xray:service-map/map
+  Submission step: take a screenshot showing the full NovaMart-Orchestrator → worker-agent call chain.
+(venv) PS C:\GitHub\cd14764-aws-agentic-c3-classroom\Multi-Agent_E-commerce_RAG\starter> 
