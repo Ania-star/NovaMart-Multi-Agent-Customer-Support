@@ -45,3 +45,6 @@ venv/
 _to_delete/
 .DS_Store
 agentcore/.cli/
+
+# Local test output
+evidence/End_to_End_Test_Results.txt
